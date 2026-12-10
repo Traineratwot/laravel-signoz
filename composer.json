@@ -1,6 +1,6 @@
 {
     "name": "traineratwot/laravel-signoz",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "OpenTelemetry logs, metrics, traces, and exception reporting for Laravel and SigNoz.",
     "type": "library",
     "license": "MIT",
