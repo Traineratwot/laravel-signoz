@@ -1,0 +1,10 @@
+/vendor/
+/.env
+/.phpunit.cache/
+/.phpunit.result.cache
+/database/database.sqlite
+/storage/app/private/
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/logs/*.log

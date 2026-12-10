@@ -1,0 +1,213 @@
+name: laravel-signoz-demo
+
+x-app-build: &app-build
+  context: ..
+  dockerfile: example/docker/app/Dockerfile
+
+x-app-environment: &app-environment
+  APP_NAME: Laravel SigNoz Demo
+  APP_ENV: local
+  APP_KEY: base64:ZGVtby1zaWdub3ota2V5LWRlbW8tc2lnbm96LWtleS0=
+  APP_DEBUG: "true"
+  APP_URL: http://localhost:18080
+  LOG_CHANNEL: stack
+  LOG_STACK: single
+  LOG_LEVEL: debug
+  DB_CONNECTION: sqlite
+  DB_DATABASE: /var/www/html/example/database/database.sqlite
+  CACHE_STORE: array
+  SESSION_DRIVER: file
+  QUEUE_CONNECTION: sync
+  FILESYSTEM_DISK: local
+  SIGNOZ_UI_URL: http://localhost:18081
+  SIGNOZ_ENABLED: "true"
+  SIGNOZ_LOGS_ENABLED: "true"
+  SIGNOZ_METRICS_ENABLED: "true"
+  SIGNOZ_TRACES_ENABLED: "true"
+  SIGNOZ_EXCEPTIONS_ENABLED: "true"
+  SIGNOZ_TRACES_CLI_ENABLED: "true"
+  SIGNOZ_METRICS_HTTP_ENABLED: "true"
+  OTEL_PHP_AUTOLOAD_ENABLED: "false"
+  OTEL_SERVICE_NAME: laravel-signoz-example
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/json
+
+services:
+  app:
+    build: *app-build
+    environment: *app-environment
+    ports:
+      - "${APP_PORT:-18080}:8000"
+    depends_on:
+      otel-collector:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "php -r \"exit(@fsockopen('127.0.0.1', 8000) === false ? 1 : 0);\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  smoke-test:
+    build: *app-build
+    environment: *app-environment
+    command: ["php", "artisan", "demo:telemetry"]
+    depends_on:
+      app:
+        condition: service_healthy
+      signoz:
+        condition: service_healthy
+    restart: on-failure:3
+
+  init-clickhouse:
+    image: clickhouse/clickhouse-server:25.5.6
+    command:
+      - bash
+      - -c
+      - |
+        version="v0.0.1"
+        node_os=$$(uname -s | tr '[:upper:]' '[:lower:]')
+        node_arch=$$(uname -m | sed s/aarch64/arm64/ | sed s/x86_64/amd64/)
+        echo "Fetching histogram-binary for $${node_os}/$${node_arch}"
+        cd /tmp
+        wget -O histogram-quantile.tar.gz "https://github.com/SigNoz/signoz/releases/download/histogram-quantile%2F$${version}/histogram-quantile_$${node_os}_$${node_arch}.tar.gz"
+        tar -xvzf histogram-quantile.tar.gz
+        mv histogram-quantile /var/lib/clickhouse/user_scripts/histogramQuantile
+    restart: on-failure
+    volumes:
+      - clickhouse-user-scripts:/var/lib/clickhouse/user_scripts/
+
+  zookeeper-1:
+    image: signoz/zookeeper:3.7.1
+    user: root
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -m 2 http://localhost:8080/commands/ruok | grep error | grep null"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - zookeeper-1:/bitnami/zookeeper
+    environment:
+      ZOO_SERVER_ID: 1
+      ALLOW_ANONYMOUS_LOGIN: "yes"
+      ZOO_AUTOPURGE_INTERVAL: 1
+      ZOO_ENABLE_PROMETHEUS_METRICS: "yes"
+      ZOO_PROMETHEUS_METRICS_PORT_NUMBER: 9141
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.5.6
+    restart: unless-stopped
+    tty: true
+    depends_on:
+      init-clickhouse:
+        condition: service_completed_successfully
+      zookeeper-1:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "0.0.0.0:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: 1
+    volumes:
+      - ./docker/signoz/clickhouse/config.xml:/etc/clickhouse-server/config.xml:ro
+      - ./docker/signoz/clickhouse/users.xml:/etc/clickhouse-server/users.xml:ro
+      - ./docker/signoz/clickhouse/custom-function.xml:/etc/clickhouse-server/custom-function.xml:ro
+      - ./docker/signoz/clickhouse/cluster.xml:/etc/clickhouse-server/config.d/cluster.xml:ro
+      - clickhouse-user-scripts:/var/lib/clickhouse/user_scripts/
+      - clickhouse:/var/lib/clickhouse/
+
+  signoz-telemetrystore-migrator:
+    image: signoz/signoz-otel-collector:v0.144.5
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN: tcp://clickhouse:9000
+      SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_CLUSTER: cluster
+      SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_REPLICATION: "true"
+      SIGNOZ_OTEL_COLLECTOR_TIMEOUT: 10m
+    entrypoint:
+      - /bin/sh
+    command:
+      - -c
+      - |
+        /signoz-otel-collector migrate bootstrap &&
+        /signoz-otel-collector migrate sync up &&
+        /signoz-otel-collector migrate async up
+    restart: on-failure
+
+  signoz:
+    image: signoz/signoz:v0.129.0
+    restart: unless-stopped
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      signoz-telemetrystore-migrator:
+        condition: service_completed_successfully
+    ports:
+      - "${SIGNOZ_PORT:-18081}:8080"
+    volumes:
+      - signoz-sqlite:/var/lib/signoz/
+    environment:
+      SIGNOZ_ALERTMANAGER_PROVIDER: signoz
+      SIGNOZ_TELEMETRYSTORE_CLICKHOUSE_DSN: tcp://clickhouse:9000
+      SIGNOZ_SQLSTORE_SQLITE_PATH: /var/lib/signoz/signoz.db
+      SIGNOZ_TOKENIZER_JWT_SECRET: local-demo-secret-not-for-production
+      SIGNOZ_USER_ROOT_ENABLED: "true"
+      SIGNOZ_USER_ROOT_EMAIL: admin@example.com
+      SIGNOZ_USER_ROOT_PASSWORD: Signoz-Demo-2026!
+      SIGNOZ_USER_ROOT_ORG_NAME: default
+      SIGNOZ_ANALYTICS_ENABLED: "false"
+      DEPLOYMENT_TYPE: docker-standalone-amd
+      DOT_METRICS_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "localhost:8080/api/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  otel-collector:
+    image: signoz/signoz-otel-collector:v0.144.5
+    restart: unless-stopped
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      signoz-telemetrystore-migrator:
+        condition: service_completed_successfully
+    entrypoint:
+      - /bin/sh
+    command:
+      - -c
+      - |
+        /signoz-otel-collector migrate sync check &&
+        /signoz-otel-collector --config=/etc/otel-collector-config.yaml
+    volumes:
+      - ./docker/signoz/otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    environment:
+      OTEL_RESOURCE_ATTRIBUTES: host.name=signoz-host,os.type=linux
+      LOW_CARDINAL_EXCEPTION_GROUPING: "false"
+      SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_DSN: tcp://clickhouse:9000
+      SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_CLUSTER: cluster
+      SIGNOZ_OTEL_COLLECTOR_CLICKHOUSE_REPLICATION: "true"
+      SIGNOZ_OTEL_COLLECTOR_TIMEOUT: 10m
+    ports:
+      - "${OTLP_GRPC_PORT:-14317}:4317"
+      - "${OTLP_HTTP_PORT:-14318}:4318"
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 2 bash -c 'echo > /dev/tcp/localhost/13133'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  clickhouse:
+  clickhouse-user-scripts:
+  signoz-sqlite:
+  zookeeper-1:

@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+vendor
+.phpunit.cache
+build
+example/vendor
+example/.env
+example/.phpunit.cache
+example/database/database.sqlite
+example/storage/logs/*.log

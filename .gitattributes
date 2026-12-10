@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+/.gitattributes export-ignore
+/.github export-ignore
+/.gitignore export-ignore
+/.dockerignore export-ignore
+/.idea export-ignore
+/.phpunit.cache export-ignore
+/.vscode export-ignore
+/build export-ignore
+/example export-ignore
+/tests export-ignore
+/vendor export-ignore
+/composer.lock export-ignore
+/phpunit.xml export-ignore
+/pint.json export-ignore

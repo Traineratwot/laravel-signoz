@@ -1,0 +1,77 @@
+{
+    "name": "traineratwot/laravel-signoz",
+    "version": "1.0.0",
+    "description": "OpenTelemetry logs, metrics, traces, and exception reporting for Laravel and SigNoz.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "signoz",
+        "opentelemetry",
+        "otlp",
+        "logging",
+        "metrics",
+        "tracing"
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-opentelemetry": "*",
+        "guzzlehttp/guzzle": "^7.10|^8.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/log": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "monolog/monolog": "^3.0",
+        "nyholm/psr7": "^1.8",
+        "open-telemetry/api": "^1.11",
+        "open-telemetry/exporter-otlp": "^1.5",
+        "open-telemetry/opentelemetry-auto-laravel": "^1.10",
+        "open-telemetry/sdk": "^1.16",
+        "open-telemetry/sem-conv": "^1.45"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.27",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^10.5|^11.0|^12.0"
+    },
+    "suggest": {
+        "ext-protobuf": "Recommended for significantly faster OTLP serialization; google/protobuf is used automatically when it is unavailable."
+    },
+    "autoload": {
+        "psr-4": {
+            "Traineratwot\\LaravelSignoz\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Traineratwot\\LaravelSignoz\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php example/bin/dev.php"
+        ],
+        "lint": "pint",
+        "test:lint": "pint --test",
+        "test": [
+            "@test:lint",
+            "phpunit"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Traineratwot\\LaravelSignoz\\SignozServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true,
+            "tbachert/spi": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
