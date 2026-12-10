@@ -53,10 +53,37 @@ class FilamentPluginTest extends TestCase
         self::assertSame([], $this->navigationItems());
     }
 
-    private function navigationItems(): array
+    public function test_it_hides_all_links_when_hidden_condition_is_true(): void
+    {
+        $items = $this->navigationItems(SignozPlugin::make()->hidden());
+
+        self::assertNotEmpty($items);
+
+        foreach ($items as $item) {
+            self::assertTrue($item->isHidden());
+        }
+    }
+
+    public function test_it_evaluates_hidden_condition_when_navigation_is_built(): void
+    {
+        $isHidden = false;
+        $plugin = SignozPlugin::make()->hidden(static function () use (&$isHidden): bool {
+            return $isHidden;
+        });
+
+        $items = $this->navigationItems($plugin);
+
+        self::assertTrue($items[0]->isVisible());
+
+        $isHidden = true;
+
+        self::assertFalse($items[0]->isVisible());
+    }
+
+    private function navigationItems(?SignozPlugin $plugin = null): array
     {
         $panel = Panel::make();
-        SignozPlugin::make()->register($panel);
+        ($plugin ?? SignozPlugin::make())->register($panel);
 
         return $panel->getNavigationItems();
     }

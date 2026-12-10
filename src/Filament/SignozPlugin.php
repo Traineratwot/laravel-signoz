@@ -2,6 +2,7 @@
 
 namespace Traineratwot\LaravelSignoz\Filament;
 
+use Closure;
 use Filament\Contracts\Plugin;
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
@@ -10,9 +11,18 @@ use Traineratwot\LaravelSignoz\Support\SignozUrl;
 
 class SignozPlugin implements Plugin
 {
+    protected bool|Closure $isHidden = false;
+
     public static function make(): static
     {
         return new static;
+    }
+
+    public function hidden(bool|Closure $condition = true): static
+    {
+        $this->isHidden = $condition;
+
+        return $this;
     }
 
     public function getId(): string
@@ -60,6 +70,7 @@ class SignozPlugin implements Plugin
             ->url($url, true)
             ->icon($icon)
             ->group($group)
-            ->sort($sort);
+            ->sort($sort)
+            ->hidden($this->isHidden);
     }
 }

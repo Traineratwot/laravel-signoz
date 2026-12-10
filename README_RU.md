@@ -243,6 +243,13 @@ use Traineratwot\LaravelSignoz\Filament\SignozPlugin;
 ])
 ```
 
+Чтобы скрывать все ссылки плагина по условию, передайте в `hidden()` boolean или closure. Closure вычисляется при построении навигации Filament. Например, чтобы показывать ссылки только администраторам:
+
+```php
+SignozPlugin::make()
+    ->hidden(fn (): bool => ! auth()->user()?->isAdmin())
+```
+
 Задайте URL веб-интерфейса SigNoz:
 
 ```dotenv

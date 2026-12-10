@@ -247,6 +247,13 @@ use Traineratwot\LaravelSignoz\Filament\SignozPlugin;
 ])
 ```
 
+To hide all plugin links conditionally, pass a boolean or closure to `hidden()`. The closure is evaluated when Filament builds the navigation. For example, to show the links only to administrators:
+
+```php
+SignozPlugin::make()
+    ->hidden(fn (): bool => ! auth()->user()?->isAdmin())
+```
+
 Set the SigNoz UI URL:
 
 ```dotenv
