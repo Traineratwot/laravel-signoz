@@ -11,20 +11,18 @@ class SignozUrl
         $filters = [self::serviceFilter($serviceName)];
 
         if ($exceptionsOnly) {
-            $filters[] = [
-                'id' => self::uuid(),
-                'op' => '!=',
-                'key' => [
-                    'id' => 'exception.type',
-                    'key' => 'exception.type',
-                    'dataType' => 'string',
-                    'type' => 'tag',
-                ],
-                'value' => '',
-            ];
+            $filters[] = self::exceptionFilter();
         }
 
         return self::explorer($baseUrl, 'logs/logs-explorer', 'logs', $filters);
+    }
+
+    public static function exceptions(string $baseUrl, string $serviceName): string
+    {
+        return self::explorer($baseUrl, 'exceptions', 'logs', [
+            self::serviceFilter($serviceName),
+            self::exceptionFilter(),
+        ]);
     }
 
     public static function metrics(string $baseUrl, string $serviceName): string
@@ -117,6 +115,21 @@ class SignozUrl
         $json = json_encode($query, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return $baseUrl.'/'.$path.'?compositeQuery='.rawurlencode(rawurlencode($json));
+    }
+
+    private static function exceptionFilter(): array
+    {
+        return [
+            'id' => self::uuid(),
+            'op' => '!=',
+            'key' => [
+                'id' => 'exception.type',
+                'key' => 'exception.type',
+                'dataType' => 'string',
+                'type' => 'tag',
+            ],
+            'value' => '',
+        ];
     }
 
     private static function serviceFilter(string $serviceName): array

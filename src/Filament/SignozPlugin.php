@@ -56,7 +56,7 @@ class SignozPlugin implements Plugin
         }
 
         if (config('signoz.exceptions.enabled', true)) {
-            $items[] = $this->item('SigNoz Exceptions', SignozUrl::logs($baseUrl, $serviceName, true), Heroicon::ExclamationTriangle, $group, $sort + 3);
+            $items[] = $this->item('SigNoz Exceptions', SignozUrl::exceptions($baseUrl, $serviceName), Heroicon::ExclamationTriangle, $group, $sort + 3);
         }
 
         $panel->navigationItems($items);

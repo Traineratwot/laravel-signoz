@@ -40,6 +40,21 @@ class SignozUrlTest extends TestCase
         self::assertSame('', $filters[1]['value']);
     }
 
+    public function test_it_builds_an_exceptions_url_with_an_exception_filter(): void
+    {
+        $url = SignozUrl::exceptions('https://signoz.example.com', 'orders-api');
+        $query = $this->query($url);
+        $queryData = $query['builder']['queryData'][0];
+        $filters = $queryData['filters']['items'];
+
+        self::assertStringStartsWith('https://signoz.example.com/exceptions?compositeQuery=', $url);
+        self::assertSame('logs', $queryData['dataSource']);
+        self::assertSame('orders-api', $filters[0]['value']);
+        self::assertSame('exception.type', $filters[1]['key']['key']);
+        self::assertSame('!=', $filters[1]['op']);
+        self::assertSame('', $filters[1]['value']);
+    }
+
     public function test_it_rejects_non_http_urls(): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -262,7 +262,7 @@ SIGNOZ_FILAMENT_NAVIGATION_GROUP=Observability
 SIGNOZ_FILAMENT_NAVIGATION_SORT=5000
 ```
 
-The menu adds external **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces**, and **SigNoz Exceptions** links for enabled signals only. Logs and Exceptions are filtered by `service.name`; Exceptions additionally uses `exception.type != ''`. Links open in a new tab. An empty `SIGNOZ_UI_URL` or `SIGNOZ_ENABLED=false` leaves the navigation unchanged.
+The menu adds external **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces**, and **SigNoz Exceptions** links for enabled signals only. Exceptions opens the `/exceptions` view. Logs and Exceptions are filtered by `service.name`; Exceptions additionally uses `exception.type != ''`. Links open in a new tab. An empty `SIGNOZ_UI_URL` or `SIGNOZ_ENABLED=false` leaves the navigation unchanged.
 
 ## Resource Attributes
 

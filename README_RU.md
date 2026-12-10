@@ -258,7 +258,7 @@ SIGNOZ_FILAMENT_NAVIGATION_GROUP=Observability
 SIGNOZ_FILAMENT_NAVIGATION_SORT=5000
 ```
 
-В меню появятся внешние ссылки **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces** и **SigNoz Exceptions**. Регистрируются только ссылки для включённых сигналов. Logs и Exceptions открываются с фильтром по `service.name`; Exceptions дополнительно содержит `exception.type != ''`. Все ссылки открываются в новой вкладке. Если `SIGNOZ_UI_URL` не задан или `SIGNOZ_ENABLED=false`, меню не изменяется.
+В меню появятся внешние ссылки **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces** и **SigNoz Exceptions**. Регистрируются только ссылки для включённых сигналов. Exceptions открывает страницу `/exceptions`. Logs и Exceptions открываются с фильтром по `service.name`; Exceptions дополнительно содержит `exception.type != ''`. Все ссылки открываются в новой вкладке. Если `SIGNOZ_UI_URL` не задан или `SIGNOZ_ENABLED=false`, меню не изменяется.
 
 ## Атрибуты сервиса
 

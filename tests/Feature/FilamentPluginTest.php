@@ -23,6 +23,8 @@ class FilamentPluginTest extends TestCase
         self::assertTrue($items[0]->shouldOpenUrlInNewTab());
         self::assertSame('Observability', $items[0]->getGroup());
         self::assertStringContainsString('logs/logs-explorer', $items[0]->getUrl());
+        self::assertStringContainsString('/exceptions?', $items[1]->getUrl());
+        self::assertStringNotContainsString('/logs/logs-explorer', $items[1]->getUrl());
         self::assertStringContainsString('exception.type', rawurldecode($items[1]->getUrl()));
     }
 
