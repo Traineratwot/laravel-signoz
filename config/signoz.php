@@ -4,6 +4,7 @@ use Traineratwot\LaravelSignoz\Exporters\OtlpExporters;
 
 return [
     'enabled' => env('SIGNOZ_ENABLED', true),
+    'ui_url' => env('SIGNOZ_UI_URL'),
 
     'service' => [
         'name' => env('OTEL_SERVICE_NAME', env('APP_NAME', 'laravel')),
@@ -39,7 +40,7 @@ return [
     ],
 
     'metrics' => [
-        'enabled' => env('SIGNOZ_METRICS_ENABLED', true),
+        'enabled' => env('SIGNOZ_METRICS_ENABLED', false),
         'http' => [
             'enabled' => env('SIGNOZ_METRICS_HTTP_ENABLED', true),
             'except' => ['up'],
@@ -48,13 +49,18 @@ return [
     ],
 
     'traces' => [
-        'enabled' => env('SIGNOZ_TRACES_ENABLED', true),
+        'enabled' => env('SIGNOZ_TRACES_ENABLED', false),
         'sample_ratio' => (float) env('OTEL_TRACES_SAMPLER_ARG', 1.0),
         'cli' => env('SIGNOZ_TRACES_CLI_ENABLED', false),
     ],
 
     'exceptions' => [
         'enabled' => env('SIGNOZ_EXCEPTIONS_ENABLED', true),
+    ],
+
+    'filament' => [
+        'navigation_group' => env('SIGNOZ_FILAMENT_NAVIGATION_GROUP', 'Observability'),
+        'navigation_sort' => (int) env('SIGNOZ_FILAMENT_NAVIGATION_SORT', 5000),
     ],
 
     'batch' => [
@@ -64,5 +70,5 @@ return [
         'max_export_batch_size' => (int) env('SIGNOZ_BATCH_MAX_EXPORT_SIZE', 512),
     ],
 
-    'exporters' => OtlpExporters::class,
+    'exporters' => env('SIGNOZ_EXPORTERS', OtlpExporters::class),
 ];

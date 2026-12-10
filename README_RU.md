@@ -229,6 +229,28 @@ try {
 
 В тестах и на явных границах доставки используйте `Signoz::forceFlush()`. В обычном приложении вручную закрывать providers не требуется.
 
+## Filament (опционально)
+
+Filament не является обязательной зависимостью пакета. Если он установлен, зарегистрируйте plugin в нужной панели:
+
+```php
+use Traineratwot\LaravelSignoz\Filament\SignozPlugin;
+
+->plugins([
+    SignozPlugin::make(),
+])
+```
+
+Задайте URL веб-интерфейса SigNoz:
+
+```dotenv
+SIGNOZ_UI_URL=http://localhost:18081
+SIGNOZ_FILAMENT_NAVIGATION_GROUP=Observability
+SIGNOZ_FILAMENT_NAVIGATION_SORT=5000
+```
+
+В меню появятся внешние ссылки **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces** и **SigNoz Exceptions**. Регистрируются только ссылки для включённых сигналов. Logs и Exceptions открываются с фильтром по `service.name`; Exceptions дополнительно содержит `exception.type != ''`. Все ссылки открываются в новой вкладке. Если `SIGNOZ_UI_URL` не задан или `SIGNOZ_ENABLED=false`, меню не изменяется.
+
 ## Атрибуты сервиса
 
 ```dotenv

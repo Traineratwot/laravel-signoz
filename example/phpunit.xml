@@ -19,7 +19,12 @@
         <env name="APP_KEY" value="base64:ZGVtby1zaWdub3ota2V5LWRlbW8tc2lnbm96LWtleS0="/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
-        <env name="SIGNOZ_ENABLED" value="false"/>
+        <env name="SIGNOZ_ENABLED" value="true"/>
+        <env name="SIGNOZ_METRICS_ENABLED" value="true"/>
+        <env name="SIGNOZ_TRACES_ENABLED" value="true"/>
+        <env name="SIGNOZ_EXPORTERS" value="Tests\Fixtures\InMemoryExporters"/>
+        <env name="SIGNOZ_UI_URL" value="http://localhost:18081"/>
+        <env name="OTEL_SERVICE_NAME" value="laravel-signoz-example"/>
         <env name="OTEL_PHP_AUTOLOAD_ENABLED" value="false"/>
     </php>
 </phpunit>

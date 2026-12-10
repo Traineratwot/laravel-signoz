@@ -29,4 +29,17 @@ class DemoTest extends TestCase
             ->assertStatus(500)
             ->assertJsonPath('reported', true);
     }
+
+    public function test_the_filament_panel_contains_filtered_signoz_links(): void
+    {
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('SigNoz Logs')
+            ->assertSee('SigNoz Metrics')
+            ->assertSee('SigNoz Traces')
+            ->assertSee('SigNoz Exceptions')
+            ->assertSee('logs/logs-explorer?compositeQuery=', false)
+            ->assertSee('metrics-explorer/explorer?compositeQuery=', false)
+            ->assertSee('traces-explorer?compositeQuery=', false);
+    }
 }

@@ -5,6 +5,7 @@
 ## Что запускается
 
 - Laravel 13 + PHP 8.4 + SQLite;
+- Filament-панель с `SignozPlugin`;
 - `ext-opentelemetry` и `ext-protobuf`;
 - SigNoz UI;
 - SigNoz OTel Collector с OTLP gRPC/HTTP;
@@ -26,6 +27,7 @@ composer run dev
 | Сервис | URL |
 | --- | --- |
 | Демо-сайт | http://localhost:18080 |
+| Filament | http://localhost:18080/admin |
 | SigNoz UI | http://localhost:18081 |
 | OTLP gRPC | localhost:14317 |
 | OTLP HTTP | localhost:14318 |
@@ -36,6 +38,8 @@ composer run dev
 - пароль: `Signoz-Demo-2026!`
 
 Эти ключи и пароль предназначены только для локальной демонстрации. В SigNoz выберите сервис `laravel-signoz-example`.
+
+На странице `/admin` доступна Filament-панель без отдельного входа (только для локального демо). В группе **Observability** находятся ссылки на Logs, Metrics, Traces и Exceptions с фильтром `service.name=laravel-signoz-example`; ссылка Exceptions дополнительно фильтрует записи по `exception.type != ''`.
 
 ## Проверка компонента
 

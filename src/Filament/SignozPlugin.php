@@ -1,0 +1,65 @@
+<?php
+
+namespace Traineratwot\LaravelSignoz\Filament;
+
+use Filament\Contracts\Plugin;
+use Filament\Navigation\NavigationItem;
+use Filament\Panel;
+use Filament\Support\Icons\Heroicon;
+use Traineratwot\LaravelSignoz\Support\SignozUrl;
+
+class SignozPlugin implements Plugin
+{
+    public static function make(): static
+    {
+        return new static;
+    }
+
+    public function getId(): string
+    {
+        return 'traineratwot-signoz';
+    }
+
+    public function register(Panel $panel): void
+    {
+        $baseUrl = trim((string) config('signoz.ui_url', ''));
+
+        if ($baseUrl === '' || ! config('signoz.enabled', true)) {
+            return;
+        }
+
+        $serviceName = (string) config('signoz.service.name', 'laravel');
+        $group = config('signoz.filament.navigation_group', 'Observability');
+        $sort = (int) config('signoz.filament.navigation_sort', 5000);
+        $items = [];
+
+        if (config('signoz.logs.enabled', true)) {
+            $items[] = $this->item('SigNoz Logs', SignozUrl::logs($baseUrl, $serviceName), Heroicon::DocumentText, $group, $sort);
+        }
+
+        if (config('signoz.metrics.enabled', true)) {
+            $items[] = $this->item('SigNoz Metrics', SignozUrl::metrics($baseUrl, $serviceName), Heroicon::ChartBar, $group, $sort + 1);
+        }
+
+        if (config('signoz.traces.enabled', true)) {
+            $items[] = $this->item('SigNoz Traces', SignozUrl::traces($baseUrl, $serviceName), Heroicon::ArrowsRightLeft, $group, $sort + 2);
+        }
+
+        if (config('signoz.exceptions.enabled', true)) {
+            $items[] = $this->item('SigNoz Exceptions', SignozUrl::logs($baseUrl, $serviceName, true), Heroicon::ExclamationTriangle, $group, $sort + 3);
+        }
+
+        $panel->navigationItems($items);
+    }
+
+    public function boot(Panel $panel): void {}
+
+    private function item(string $label, string $url, Heroicon $icon, string $group, int $sort): NavigationItem
+    {
+        return NavigationItem::make($label)
+            ->url($url, true)
+            ->icon($icon)
+            ->group($group)
+            ->sort($sort);
+    }
+}

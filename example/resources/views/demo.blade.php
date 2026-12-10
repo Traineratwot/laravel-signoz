@@ -42,6 +42,7 @@
     <div class="actions">
         <button class="all" data-endpoint="{{ route('demo.all') }}">Отправить всё</button>
         <a class="button" href="{{ config('services.signoz.ui_url') }}" target="_blank" rel="noreferrer">Открыть SigNoz</a>
+        <a class="button" href="/admin">Открыть Filament</a>
     </div>
 
     <div class="grid">

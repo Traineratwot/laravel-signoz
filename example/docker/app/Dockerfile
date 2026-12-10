@@ -1,8 +1,8 @@
 FROM php:8.4-cli-bookworm
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libsqlite3-dev $PHPIZE_DEPS \
-    && docker-php-ext-install -j "$(nproc)" pdo_sqlite \
+    && apt-get install -y --no-install-recommends git unzip libicu-dev libsqlite3-dev libzip-dev $PHPIZE_DEPS \
+    && docker-php-ext-install -j "$(nproc)" pdo_sqlite intl zip \
     && pecl install opentelemetry protobuf \
     && docker-php-ext-enable opentelemetry protobuf \
     && apt-get purge -y --auto-remove $PHPIZE_DEPS \
