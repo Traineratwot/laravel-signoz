@@ -47,8 +47,8 @@ OTEL_EXPORTER_OTLP_ENDPOINT=https://otel.example.com
 OTEL_EXPORTER_OTLP_PROTOCOL=http/json
 
 SIGNOZ_LOGS_ENABLED=true
-SIGNOZ_METRICS_ENABLED=true
-SIGNOZ_TRACES_ENABLED=true
+SIGNOZ_METRICS_ENABLED=false
+SIGNOZ_TRACES_ENABLED=false
 SIGNOZ_EXCEPTIONS_ENABLED=true
 ```
 
@@ -69,10 +69,12 @@ Log::warning('Платёж задержан', ['order_id' => 42]);
 ```dotenv
 SIGNOZ_ENABLED=true
 SIGNOZ_LOGS_ENABLED=true
-SIGNOZ_METRICS_ENABLED=true
-SIGNOZ_TRACES_ENABLED=true
+SIGNOZ_METRICS_ENABLED=false
+SIGNOZ_TRACES_ENABLED=false
 SIGNOZ_EXCEPTIONS_ENABLED=true
 ```
+
+По умолчанию **логи и исключения включены, а метрики и трейсы отключены**. Это рекомендуемый режим для обычного production: пакет не регистрирует tracing middleware/hooks и не собирает и не экспортирует метрики, поэтому основной overhead инструментации отсутствует. Включайте `SIGNOZ_METRICS_ENABLED=true` и `SIGNOZ_TRACES_ENABLED=true` только когда готовы к дополнительным расходам на сбор и экспорт телеметрии. Для трейсов при необходимости уменьшите долю выборки через `OTEL_TRACES_SAMPLER_ARG`.
 
 Любой сигнал можно выключить, не затрагивая остальные. `SIGNOZ_ENABLED=false` отключает всё.
 

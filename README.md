@@ -51,8 +51,8 @@ OTEL_EXPORTER_OTLP_ENDPOINT=https://otel.example.com
 OTEL_EXPORTER_OTLP_PROTOCOL=http/json
 
 SIGNOZ_LOGS_ENABLED=true
-SIGNOZ_METRICS_ENABLED=true
-SIGNOZ_TRACES_ENABLED=true
+SIGNOZ_METRICS_ENABLED=false
+SIGNOZ_TRACES_ENABLED=false
 SIGNOZ_EXCEPTIONS_ENABLED=true
 ```
 
@@ -73,10 +73,12 @@ There is no need to add `otel` to `LOG_STACK`. Local `single`, `daily`, and othe
 ```dotenv
 SIGNOZ_ENABLED=true
 SIGNOZ_LOGS_ENABLED=true
-SIGNOZ_METRICS_ENABLED=true
-SIGNOZ_TRACES_ENABLED=true
+SIGNOZ_METRICS_ENABLED=false
+SIGNOZ_TRACES_ENABLED=false
 SIGNOZ_EXCEPTIONS_ENABLED=true
 ```
+
+By default, **logs and exceptions are enabled, while metrics and traces are disabled**. This is the recommended mode for a typical production application: tracing middleware/hooks are not registered and metrics are neither collected nor exported, avoiding their main instrumentation overhead. Set `SIGNOZ_METRICS_ENABLED=true` and `SIGNOZ_TRACES_ENABLED=true` only when you are ready for the additional cost of collecting and exporting telemetry. If needed, lower the trace sampling ratio with `OTEL_TRACES_SAMPLER_ARG`.
 
 Set any signal to `false` without affecting the others. `SIGNOZ_ENABLED=false` disables all exporters and instrumentation.
 
