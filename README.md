@@ -262,7 +262,7 @@ SIGNOZ_FILAMENT_NAVIGATION_GROUP=Observability
 SIGNOZ_FILAMENT_NAVIGATION_SORT=5000
 ```
 
-The menu adds external **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces**, and **SigNoz Exceptions** links for enabled signals only. Exceptions opens the `/exceptions` view. Logs and Exceptions are filtered by `service.name`; Exceptions additionally uses `exception.type != ''`. Links open in a new tab. An empty `SIGNOZ_UI_URL` or `SIGNOZ_ENABLED=false` leaves the navigation unchanged.
+The menu adds external **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces**, and **SigNoz Exceptions** links for enabled signals only. Exceptions opens the `/exceptions` view. Every link is filtered by `service.name` and `deployment.environment.name`; Exceptions additionally uses `exception.type != ''`. Links open in a new tab. An empty `SIGNOZ_UI_URL` or `SIGNOZ_ENABLED=false` leaves the navigation unchanged.
 
 ## Resource Attributes
 
@@ -273,6 +273,8 @@ OTEL_SERVICE_INSTANCE_ID=worker-1
 APP_VERSION=1.4.0
 APP_ENV=production
 ```
+
+`APP_ENV` is exported as `deployment.environment.name` on the shared resource for logs, metrics, traces, and exceptions. It is also the default `service.version`; set `APP_VERSION` to use an explicit application version instead. Use values such as `local`, `testing`, and `production` to separate environments in SigNoz.
 
 Additional resource attributes can be set in `config/signoz.php`:
 

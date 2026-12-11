@@ -9,7 +9,7 @@ return [
     'service' => [
         'name' => env('OTEL_SERVICE_NAME', env('APP_NAME', 'laravel')),
         'namespace' => env('OTEL_SERVICE_NAMESPACE'),
-        'version' => env('APP_VERSION'),
+        'version' => env('APP_VERSION', env('APP_ENV', 'production')),
         'instance_id' => env('OTEL_SERVICE_INSTANCE_ID'),
         'environment' => env('APP_ENV', 'production'),
         'attributes' => [],

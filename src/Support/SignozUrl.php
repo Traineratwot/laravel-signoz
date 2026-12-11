@@ -6,9 +6,9 @@ use InvalidArgumentException;
 
 class SignozUrl
 {
-    public static function logs(string $baseUrl, string $serviceName, bool $exceptionsOnly = false): string
+    public static function logs(string $baseUrl, string $serviceName, bool $exceptionsOnly = false, ?string $environment = null): string
     {
-        $filters = [self::serviceFilter($serviceName)];
+        $filters = self::resourceFilters($serviceName, $environment);
 
         if ($exceptionsOnly) {
             $filters[] = self::exceptionFilter();
@@ -17,26 +17,26 @@ class SignozUrl
         return self::explorer($baseUrl, 'logs/logs-explorer', 'logs', $filters);
     }
 
-    public static function exceptions(string $baseUrl, string $serviceName): string
+    public static function exceptions(string $baseUrl, string $serviceName, ?string $environment = null): string
     {
-        return self::explorer($baseUrl, 'exceptions', 'logs', [
-            self::serviceFilter($serviceName),
-            self::exceptionFilter(),
-        ]);
+        $filters = self::resourceFilters($serviceName, $environment);
+        $filters[] = self::exceptionFilter();
+
+        return self::explorer($baseUrl, 'exceptions', 'logs', $filters);
     }
 
-    public static function metrics(string $baseUrl, string $serviceName): string
+    public static function metrics(string $baseUrl, string $serviceName, ?string $environment = null): string
     {
-        return self::explorer($baseUrl, 'metrics-explorer/explorer', 'metrics', [
-            self::serviceFilter($serviceName),
-        ]);
+        return self::explorer($baseUrl, 'metrics-explorer/explorer', 'metrics',
+            self::resourceFilters($serviceName, $environment),
+        );
     }
 
-    public static function traces(string $baseUrl, string $serviceName): string
+    public static function traces(string $baseUrl, string $serviceName, ?string $environment = null): string
     {
-        return self::explorer($baseUrl, 'traces-explorer', 'traces', [
-            self::serviceFilter($serviceName),
-        ]);
+        return self::explorer($baseUrl, 'traces-explorer', 'traces',
+            self::resourceFilters($serviceName, $environment),
+        );
     }
 
     private static function explorer(string $baseUrl, string $path, string $signal, array $filters): string
@@ -117,6 +117,17 @@ class SignozUrl
         return $baseUrl.'/'.$path.'?compositeQuery='.rawurlencode(rawurlencode($json));
     }
 
+    private static function resourceFilters(string $serviceName, ?string $environment): array
+    {
+        $filters = [self::serviceFilter($serviceName)];
+
+        if ($environment !== null && $environment !== '') {
+            $filters[] = self::resourceFilter('deployment.environment.name', $environment);
+        }
+
+        return $filters;
+    }
+
     private static function exceptionFilter(): array
     {
         return [
@@ -134,16 +145,21 @@ class SignozUrl
 
     private static function serviceFilter(string $serviceName): array
     {
+        return self::resourceFilter('service.name', $serviceName);
+    }
+
+    private static function resourceFilter(string $key, string $value): array
+    {
         return [
             'id' => self::uuid(),
             'op' => 'in',
             'key' => [
-                'id' => 'service.name',
-                'key' => 'service.name',
+                'id' => $key,
+                'key' => $key,
                 'dataType' => 'string',
                 'type' => 'resource',
             ],
-            'value' => $serviceName,
+            'value' => $value,
         ];
     }
 

@@ -3,7 +3,9 @@
 namespace Traineratwot\LaravelSignoz\Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
+use OpenTelemetry\SemConv\Attributes\DeploymentAttributes;
 use OpenTelemetry\SemConv\Attributes\HttpAttributes;
+use OpenTelemetry\SemConv\Attributes\ServiceAttributes;
 use Traineratwot\LaravelSignoz\Tests\TestCase;
 
 class HttpMetricsTest extends TestCase
@@ -39,6 +41,8 @@ class HttpMetricsTest extends TestCase
 
         self::assertArrayHasKey('http.server.request.count', $byName);
         self::assertArrayHasKey('http.server.request.duration', $byName);
+        self::assertSame('testing', $byName['http.server.request.count']->resource->getAttributes()->get(ServiceAttributes::SERVICE_VERSION));
+        self::assertSame('testing', $byName['http.server.request.count']->resource->getAttributes()->get(DeploymentAttributes::DEPLOYMENT_ENVIRONMENT_NAME));
         self::assertCount(1, $dataPoints);
         $dataPoint = $dataPoints[0];
         self::assertSame(1, $dataPoint->value);

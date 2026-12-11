@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use OpenTelemetry\SDK\Trace\SpanDataInterface;
+use OpenTelemetry\SemConv\Attributes\DeploymentAttributes;
+use OpenTelemetry\SemConv\Attributes\ServiceAttributes;
 use RuntimeException;
 use Traineratwot\LaravelSignoz\Facades\Signoz;
 use Traineratwot\LaravelSignoz\Tests\TestCase;
@@ -60,6 +62,8 @@ class TracingTest extends TestCase
         self::assertSame($httpSpan->getTraceId(), $businessSpan->getTraceId());
         self::assertSame($httpSpan->getSpanId(), $businessSpan->getParentSpanId());
         self::assertSame($httpSpan->getTraceId(), $byName['GET']->getTraceId());
+        self::assertSame('testing', $httpSpan->getResource()->getAttributes()->get(ServiceAttributes::SERVICE_VERSION));
+        self::assertSame('testing', $httpSpan->getResource()->getAttributes()->get(DeploymentAttributes::DEPLOYMENT_ENVIRONMENT_NAME));
         self::assertSame('exception', $businessSpan->getEvents()[0]->getName());
         self::assertCount(1, $this->exporters->logs);
         self::assertSame($httpSpan->getTraceId(), $this->exporters->logs[0]->getSpanContext()->getTraceId());

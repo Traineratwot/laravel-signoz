@@ -39,24 +39,25 @@ class SignozPlugin implements Plugin
         }
 
         $serviceName = (string) config('signoz.service.name', 'laravel');
+        $environment = (string) config('signoz.service.environment', 'production');
         $group = config('signoz.filament.navigation_group', 'Observability');
         $sort = (int) config('signoz.filament.navigation_sort', 5000);
         $items = [];
 
         if (config('signoz.logs.enabled', true)) {
-            $items[] = $this->item('SigNoz Logs', SignozUrl::logs($baseUrl, $serviceName), Heroicon::DocumentText, $group, $sort);
+            $items[] = $this->item('SigNoz Logs', SignozUrl::logs($baseUrl, $serviceName, environment: $environment), Heroicon::DocumentText, $group, $sort);
         }
 
         if (config('signoz.metrics.enabled', true)) {
-            $items[] = $this->item('SigNoz Metrics', SignozUrl::metrics($baseUrl, $serviceName), Heroicon::ChartBar, $group, $sort + 1);
+            $items[] = $this->item('SigNoz Metrics', SignozUrl::metrics($baseUrl, $serviceName, $environment), Heroicon::ChartBar, $group, $sort + 1);
         }
 
         if (config('signoz.traces.enabled', true)) {
-            $items[] = $this->item('SigNoz Traces', SignozUrl::traces($baseUrl, $serviceName), Heroicon::ArrowsRightLeft, $group, $sort + 2);
+            $items[] = $this->item('SigNoz Traces', SignozUrl::traces($baseUrl, $serviceName, $environment), Heroicon::ArrowsRightLeft, $group, $sort + 2);
         }
 
         if (config('signoz.exceptions.enabled', true)) {
-            $items[] = $this->item('SigNoz Exceptions', SignozUrl::exceptions($baseUrl, $serviceName), Heroicon::ExclamationTriangle, $group, $sort + 3);
+            $items[] = $this->item('SigNoz Exceptions', SignozUrl::exceptions($baseUrl, $serviceName, $environment), Heroicon::ExclamationTriangle, $group, $sort + 3);
         }
 
         $panel->navigationItems($items);

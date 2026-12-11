@@ -258,7 +258,7 @@ SIGNOZ_FILAMENT_NAVIGATION_GROUP=Observability
 SIGNOZ_FILAMENT_NAVIGATION_SORT=5000
 ```
 
-В меню появятся внешние ссылки **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces** и **SigNoz Exceptions**. Регистрируются только ссылки для включённых сигналов. Exceptions открывает страницу `/exceptions`. Logs и Exceptions открываются с фильтром по `service.name`; Exceptions дополнительно содержит `exception.type != ''`. Все ссылки открываются в новой вкладке. Если `SIGNOZ_UI_URL` не задан или `SIGNOZ_ENABLED=false`, меню не изменяется.
+В меню появятся внешние ссылки **SigNoz Logs**, **SigNoz Metrics**, **SigNoz Traces** и **SigNoz Exceptions**. Регистрируются только ссылки для включённых сигналов. Exceptions открывает страницу `/exceptions`. Каждая ссылка содержит фильтры по `service.name` и `deployment.environment.name`; Exceptions дополнительно содержит `exception.type != ''`. Все ссылки открываются в новой вкладке. Если `SIGNOZ_UI_URL` не задан или `SIGNOZ_ENABLED=false`, меню не изменяется.
 
 ## Атрибуты сервиса
 
@@ -269,6 +269,8 @@ OTEL_SERVICE_INSTANCE_ID=worker-1
 APP_VERSION=1.4.0
 APP_ENV=production
 ```
+
+`APP_ENV` отправляется как `deployment.environment.name` в общем ресурсе логов, метрик, трейсов и исключений. Это также значение `service.version` по умолчанию; задайте `APP_VERSION`, чтобы вместо него использовать явную версию приложения. Значения `local`, `testing` и `production` позволяют разделять окружения в SigNoz.
 
 Дополнительные resource-атрибуты задаются в `config/signoz.php`:
 

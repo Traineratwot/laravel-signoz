@@ -43,6 +43,12 @@ class FilamentPluginTest extends TestCase
         ], $this->labels($items));
         self::assertStringContainsString('metrics-explorer/explorer', $items[1]->getUrl());
         self::assertStringContainsString('traces-explorer', $items[2]->getUrl());
+
+        foreach ($items as $item) {
+            $url = rawurldecode($item->getUrl());
+            self::assertStringContainsString('deployment.environment.name', $url);
+            self::assertStringContainsString('testing', $url);
+        }
     }
 
     public function test_it_does_not_register_links_without_ui_url_or_when_globally_disabled(): void

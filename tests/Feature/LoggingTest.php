@@ -27,6 +27,7 @@ class LoggingTest extends TestCase
         self::assertFalse($record->getAttributes()->get('order.paid'));
         self::assertSame(2, $record->getAttributes()->get('attempt'));
         self::assertSame('signoz-test', $record->getResource()->getAttributes()->get(ServiceAttributes::SERVICE_NAME));
+        self::assertSame('testing', $record->getResource()->getAttributes()->get(ServiceAttributes::SERVICE_VERSION));
         self::assertSame('testing', $record->getResource()->getAttributes()->get(DeploymentAttributes::DEPLOYMENT_ENVIRONMENT_NAME));
     }
 
